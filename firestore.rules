@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isValidPlayer(data) {
+      return data.username is string && data.username.size() >= 1 && data.username.size() <= 20 &&
+             data.totalScore is number && data.totalScore >= 0 &&
+             data.gold is number && data.gold >= 0 &&
+             data.diamonds is number && data.diamonds >= 0 &&
+             (data.createdAt == null || data.createdAt is timestamp);
+    }
+
+    match /players/{playerId} {
+      // Allow all operations for now to ensure the game works
+      allow read, write: if true;
+    }
+  }
+}
